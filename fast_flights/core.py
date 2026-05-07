@@ -9,9 +9,20 @@ from .fallback_playwright import fallback_playwright_fetch
 from .primp import Client, Response
 
 
+URL = "https://www.google.com/travel/flights"
+
+# Pre-set the SOCS cookie to bypass Google's cookie consent page.
+# Without this, Google returns a "Before you continue" consent wall
+# instead of flight results, causing all searches to fail.
+CONSENT_COOKIES = {
+    "SOCS": "CAISNQgDEitib3FfaWRlbnRpdHlmcm9udGVuZHVpc2VydmVyXzIwMjMwODE1LjA3X3AxGgJlbiACGgYIgJnPpwY"
+}
+
+
 def fetch(params: dict) -> Response:
-    client = Client(impersonate="chrome_126", verify=False)
-    res = client.get("https://www.google.com/travel/flights", params=params)
+    client = Client(impersonate="chrome_126", verify=False, cookie_store=True)
+    client.set_cookies(URL, CONSENT_COOKIES)
+    res = client.get(URL, params=params)
     assert res.status_code == 200, f"{res.status_code} Result: {res.text_markdown}"
     return res
 
